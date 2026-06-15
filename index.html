@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MØRSE C1RCU1T - Laboratorio e Instrumentación Morse</title>
+  <!-- Google Fonts para estilo vintage-digital y técnico -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Fondo de circuito eléctrico con elementos decorativos -->
+  <div class="circuit-bg">
+    <div class="circuit-line line-1"></div>
+    <div class="circuit-line line-2"></div>
+    <div class="circuit-line line-3"></div>
+  </div>
+
+  <div class="container">
+    <!-- Cabecera del Chasis Central -->
+    <header class="main-header">
+      <div class="logo-container">
+        <div class="power-switch-container">
+          <label class="switch">
+            <input type="checkbox" id="power-switch" checked>
+            <span class="slider round"></span>
+          </label>
+          <span class="power-label">POWER</span>
+        </div>
+        <h1 class="glow-text">MØRSE C1RCU1T</h1>
+      </div>
+      
+      <div class="status-panel">
+        <div class="status-led-group">
+          <div class="led led-power active" id="led-power"></div>
+          <span class="status-label">SYS OK</span>
+        </div>
+        <div class="status-led-group">
+          <div class="led led-tx" id="led-tx"></div>
+          <span class="status-label">TX DATA</span>
+        </div>
+        <div id="system-terminal-message" class="status-display">SISTEMA INICIALIZADO // WPM: 12</div>
+      </div>
+    </header>
+
+    <!-- Panel de Instrumentación Principal -->
+    <main class="console-grid">
+      
+      <!-- COLUMNA IZQUIERDA: CONTROLES ANALÓGICOS Y GUÍA DE REFERENCIA -->
+      <section class="console-panel panel-left" id="panel-left-controls">
+        <div class="panel-header">
+          <h2>INSTRUMENTACIÓN & AJUSTES</h2>
+        </div>
+        
+        <!-- Controles deslizantes (Diales) -->
+        <div class="controls-container">
+          <div class="control-group">
+            <label for="freq-slider">TONO (FRECUENCIA): <span id="freq-val">600 Hz</span></label>
+            <input type="range" id="freq-slider" min="300" max="1000" value="600" step="10">
+          </div>
+          
+          <div class="control-group">
+            <label for="wpm-slider">VELOCIDAD (WPM): <span id="wpm-val">12</span></label>
+            <input type="range" id="wpm-slider" min="5" max="35" value="12" step="1">
+            <div class="wpm-info">1 Dot = <span id="dot-duration-val">100</span>ms</div>
+          </div>
+          
+          <div class="control-group">
+            <label for="vol-slider">VOLUMEN: <span id="vol-val">50%</span></label>
+            <input type="range" id="vol-slider" min="0" max="100" value="50" step="5">
+          </div>
+
+          <div class="control-group">
+            <label>TEMA DEL CIRCUITO</label>
+            <div class="theme-selector">
+              <button class="theme-btn active" data-theme="amber" id="btn-theme-amber">ÁMBAR</button>
+              <button class="theme-btn" data-theme="cyan" id="btn-theme-cyan">CIAN</button>
+              <button class="theme-btn" data-theme="plasma" id="btn-theme-plasma">PLASMA</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diccionario Morse Interactivo -->
+        <div class="dictionary-container">
+          <div class="panel-header sub-header">
+            <h3>DICCIONARIO DE CONSULTA</h3>
+          </div>
+          <div class="search-box">
+            <input type="text" id="dict-search" placeholder="Buscar carácter..." autocomplete="off">
+          </div>
+          <div class="dict-grid" id="dict-grid">
+            <!-- Rellenado dinámicamente con JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA CENTRAL: PANTALLA DE INSTRUMENTOS, OSCILOSCOPIO Y EL MANIPULADOR -->
+      <section class="console-panel panel-center" id="panel-center-instrumentation">
+        
+        <!-- Pantalla del Osciloscopio -->
+        <div class="oscilloscope-container">
+          <div class="panel-header">
+            <h2>OSCILOSCOPIO ANALÓGICO</h2>
+          </div>
+          <div class="screen-glare">
+            <canvas id="oscilloscope-canvas"></canvas>
+            <div class="grid-lines"></div>
+          </div>
+        </div>
+
+        <!-- Cinta de Señal Continua -->
+        <div class="tape-container">
+          <div class="tape-header">
+            <span>REGISTRO DE SEÑALES (TAPE)</span>
+            <button id="clear-tape-btn" class="clear-btn">LIMPIAR</button>
+          </div>
+          <div class="tape-viewport">
+            <div id="signal-tape" class="signal-tape">
+              <!-- Bloques visuales de puntos, rayas y espacios se inyectarán aquí -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Consola de Manipulación de Telégrafo -->
+        <div class="telegraph-station">
+          <!-- Elementos visuales estilo placa de circuito vintage -->
+          <div class="vacuum-tube-box">
+            <div class="vacuum-tube" id="vacuum-tube">
+              <div class="filament"></div>
+              <div class="getter"></div>
+              <div class="tube-glow"></div>
+            </div>
+            <span class="tube-label">V-AMP 1</span>
+          </div>
+
+          <!-- Manipulador Telegráfico en 3D -->
+          <div class="key-assembly">
+            <div class="key-housing">
+              <button id="telegraph-key" class="telegraph-key" aria-label="Manipulador Morse">
+                <span class="key-knob"></span>
+                <span class="key-arm"></span>
+                <span class="key-contacts"></span>
+                <span class="key-spring"></span>
+              </button>
+              <div class="key-contacts-base"></div>
+            </div>
+            <div class="tap-instruction">PULSA AQUÍ CON EL RATÓN O UTILIZA LA <strong>BARRA ESPACIADORA</strong></div>
+          </div>
+
+          <div class="speaker-grill-box">
+            <div class="speaker-grill">
+              <div class="grill-line"></div>
+              <div class="grill-line"></div>
+              <div class="grill-line"></div>
+              <div class="grill-line"></div>
+              <div class="grill-line"></div>
+              <div class="grill-line"></div>
+            </div>
+            <span class="speaker-label">LOUDSPEAKER</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMNA DERECHA: MÓDULOS DE APRENDIZAJE E INTERACCIÓN -->
+      <section class="console-panel panel-right" id="panel-right-modules">
+        <!-- Navegación de Modos por Pestañas -->
+        <nav class="mode-tabs">
+          <button class="mode-tab active" data-tab="academy" id="tab-academy-btn">ACADEMIA</button>
+          <button class="mode-tab" data-tab="lab" id="tab-lab-btn">LABORATORIO</button>
+          <button class="mode-tab" data-tab="challenge" id="tab-challenge-btn">DESAFÍO</button>
+        </nav>
+
+        <div class="tab-content-container">
+          
+          <!-- CONTENIDO: MODO ACADEMIA -->
+          <div class="tab-content active" id="content-academy">
+            <div class="academy-progression">
+              <div class="level-indicator">
+                <span>LECCIÓN ACTUAL</span>
+                <select id="academy-level-select">
+                  <!-- Generado dinámicamente -->
+                </select>
+              </div>
+              <div class="level-progressbar">
+                <div class="progressbar-fill" id="academy-progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="academy-card">
+              <div class="card-prompt">TRANSMITE ESTE CARÁCTER:</div>
+              <div class="target-char-display" id="target-char">E</div>
+              <div class="target-morse-display" id="target-morse">.</div>
+              
+              <div class="visual-guide" id="target-visual-guide">
+                <!-- Representación visual paso a paso de los impulsos -->
+              </div>
+              
+              <div class="button-row">
+                <button id="hear-target-btn" class="action-btn glow-btn-hover">
+                  <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.77 16.5,12M11,28C11,28 11,28 11,28M8,9H4V15H8L13,20V4L8,9Z"/></svg>
+                  ESCUCHAR SEÑAL
+                </button>
+              </div>
+            </div>
+
+            <div class="academy-feedback-panel">
+              <div class="feedback-indicator">
+                <span class="feedback-title">TU SEÑAL DETECTADA:</span>
+                <div id="user-morse-buffer" class="morse-buffer-view">- - -</div>
+              </div>
+              <div id="academy-message" class="feedback-msg">Listo para recibir tu señal. Presiona el manipulador...</div>
+            </div>
+          </div>
+
+          <!-- CONTENIDO: MODO LABORATORIO LIBRE -->
+          <div class="tab-content" id="content-lab">
+            <div class="lab-section">
+              <div class="panel-header sub-header">
+                <h3>TEXTO A CLAVE MORSE</h3>
+              </div>
+              <div class="lab-card">
+                <textarea id="lab-input-text" placeholder="Escribe el mensaje a traducir aquí (ej. HOLA MUNDO)..." maxlength="200"></textarea>
+                <div class="morse-output-box" id="lab-translated-morse">
+                  <!-- Código Morse resultante -->
+                </div>
+                <div class="lab-action-row">
+                  <button id="lab-play-btn" class="action-btn glow-btn-hover">
+                    <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M8,5.14V19.14L19,12.14L8,5.14Z"/></svg>
+                    REPRODUCIR CÓDIGO
+                  </button>
+                  <button id="lab-stop-btn" class="action-btn stop-btn" disabled>
+                    <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18,18H6V6H18V18Z"/></svg>
+                    DETENER
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lab-section separator">
+              <div class="panel-header sub-header">
+                <h3>TU TRANSMISIÓN MANUAL (DECODIFICADOR)</h3>
+              </div>
+              <div class="lab-card">
+                <div class="decoded-output-container">
+                  <div class="decoded-label">TEXTO TRADUCIDO EN VIVO:</div>
+                  <div class="decoded-text" id="lab-decoded-text"></div>
+                </div>
+                
+                <div class="decoded-output-container margin-top">
+                  <div class="decoded-label">SÍMBOLOS Morse RECIBIDOS:</div>
+                  <div class="decoded-morse" id="lab-decoded-morse"></div>
+                </div>
+
+                <div class="lab-action-row">
+                  <button id="lab-clear-btn" class="action-btn clear-btn">
+                    BORRAR TRADUCCIÓN
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONTENIDO: MODO DESAFÍO -->
+          <div class="tab-content" id="content-challenge">
+            <div class="challenge-setup" id="challenge-setup-screen">
+              <h3>SISTEMA DE DESAFÍO TACTICAL</h3>
+              <p class="challenge-desc">
+                Las palabras aparecerán en el radar del circuito. Deberás traducirlas y transmitirlas en código Morse usando tu manipulador antes de que el indicador llegue a cero.
+              </p>
+              <div class="difficulty-picker">
+                <label>DIFICULTAD DEL TRANSMISOR:</label>
+                <div class="diff-options">
+                  <button class="diff-btn active" data-diff="easy" id="btn-diff-easy">CADETE (Fácil)</button>
+                  <button class="diff-btn" data-diff="medium" id="btn-diff-medium">OPERADOR (Medio)</button>
+                  <button class="diff-btn" data-diff="hard" id="btn-diff-hard">OFICIAL (Difícil)</button>
+                </div>
+              </div>
+              <button id="start-challenge-btn" class="action-btn glow-btn-hover start-big">INICIAR TRANSMISIÓN</button>
+            </div>
+
+            <div class="challenge-gameplay hidden" id="challenge-gameplay-screen">
+              <div class="game-stats">
+                <div class="stat-box">
+                  <span class="stat-label">PUNTOS</span>
+                  <span class="stat-val" id="game-score">0000</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">VIDAS</span>
+                  <div class="game-hearts" id="game-lives">
+                    <span class="heart active">❤️</span>
+                    <span class="heart active">❤️</span>
+                    <span class="heart active">❤️</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="target-word-container">
+                <div class="time-bar">
+                  <div class="time-bar-fill" id="game-timer-fill"></div>
+                </div>
+                <span class="word-prompt">TRANSMITE LA PALABRA EN CÓDIGO MORSE:</span>
+                <div class="word-display" id="game-target-word">CABLE</div>
+                <div class="word-morse-display" id="game-target-morse">-.-. .- -... .-.. .</div>
+              </div>
+
+              <div class="challenge-feedback">
+                <div class="feedback-indicator">
+                  <span class="feedback-title">CÓDIGO TRANSMITIDO ACTIVO:</span>
+                  <div id="game-user-morse" class="morse-buffer-view">- - -</div>
+                </div>
+                <div class="decoded-so-far">
+                  <span>TRADUCCIÓN:</span>
+                  <span id="game-decoded-char" class="game-decoded-highlight">C</span>
+                </div>
+                <div id="game-message" class="game-msg">¡Prepárate!</div>
+              </div>
+
+              <div class="game-actions">
+                <button id="abort-challenge-btn" class="action-btn stop-btn">ABORTAR</button>
+              </div>
+            </div>
+
+            <!-- Pantalla de Game Over -->
+            <div class="challenge-gameover hidden" id="challenge-gameover-screen">
+              <h3 class="gameover-title">TRANSMISIÓN INTERRUMPIDA</h3>
+              <p class="gameover-text">Tu señal ha sido bloqueada o se agotaron tus oportunidades.</p>
+              
+              <div class="final-score-box">
+                <span class="final-label">PUNTUACIÓN FINAL</span>
+                <span class="final-score" id="game-final-score">1250</span>
+              </div>
+              
+              <button id="restart-challenge-btn" class="action-btn glow-btn-hover start-big">REINTENTAR</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer: Firma e Información Extra -->
+    <footer class="console-footer">
+      <div class="footer-left">OPERACIÓN: CIRCUITO MORSE MANUAL // ANTIGRAVEDAD DEEP LABS</div>
+      <div class="footer-right">
+        <span>TECLAS DE ACCESO RÁPIDO: [ESPACIO] = Manipulador, [ESC] = Limpiar</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
